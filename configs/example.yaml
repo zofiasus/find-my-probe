@@ -1,0 +1,61 @@
+# Mouse config: copy this file to configs/<MOUSE>.yaml and fill it in (or use 'New mouse' in
+# python -m pipeline gui). One file per mouse. Mouse configs are not committed to git (.gitignore):
+# they hold the paths of your own data. Every step is run as:   python -m pipeline <step> configs/<MOUSE>.yaml
+# Unknown keys, missing keys and wrong values stop the run with a message.
+
+mouse: M00                 # goes into the name of every output file (letters, digits, - and _)
+
+# Where the results go. Leave out to use  outputs/<mouse>/  in this repository (not committed to git).
+# output_dir: /path/to/results/M00
+
+# ---------------------------------------------------------------- histology
+# Leave this section out for a mouse that is still alive (probe survey only): then only 'survey-qc'
+# runs, and each probe needs just its onix_name.
+histology:
+  # Where brainreg writes the registered brain, and where napari saves the traced tracks.
+  # Step 0 creates it; it must be a NEW folder for every registration (brainreg overwrites).
+  brainreg_dir: /path/to/histology/M00_brainreg
+
+  # The rest of this section is only used by step 0 (register).
+  raw_dir: /path/to/raw_histology/M00/downsampled_stacks/025_micron
+  # File names inside raw_dir. A pattern with * is fine if it matches exactly one file.
+  background_image: "*_chan_3_green.tif"    # autofluorescence: the image that is fitted to the atlas
+  signal_image: "*_chan_2_red.tif"          # probe dye (DiI): moved with the same transform
+  other_images: ["*_chan_4_blue.tif"]       # optional extra channels, viewing only
+  voxel_um: [25, 25, 25]                    # voxel size of the stacks
+  orientation: psl                          # where each axis of the raw stack STARTS:
+                                            #   p = posterior, s = superior, l = left (BrainGlobe convention)
+  atlas: allen_mouse_25um                   # allen_mouse_10um / 25um / 50um
+
+# ---------------------------------------------------------------- ephys (leave out for histology-only mice)
+# Needed to align to electrophysiology. Supported: Neuropixels 2.0 multi-shank probe surveys recorded
+# with ONIX / Bonsai (.arrow, or the early .bin surveys), sorted with Kilosort 4 + SpikeInterface analyzers.
+ephys:
+  survey_dir: /path/to/raw_ephys/M00_ProbeSurvey1        # raw survey (read only)
+  kilosort_dir: /path/to/sortings/M00                     # sortings (read only)
+  # Leave kilosort_dir out while the survey is not sorted: the GUI then shows LFP and AP noise only, no units.
+
+# ---------------------------------------------------------------- probes
+# One entry per probe. The probe name is yours to choose; it goes into file names and titles.
+probes:
+  HIPP:
+    # Names of the tracks traced in napari, one per shank, SHANK 0 FIRST (= the recording's shank 0).
+    # The figures number the shanks from 0; the tables count them from 1 (README, Setup).
+    tracks: [HIPP_shank0, HIPP_shank1, HIPP_shank2, HIPP_shank3]
+    shank_notes: [lateral, "", "", medial]      # optional: shown under the shank number in the figures
+    onix_name: ProbeB                           # name of this probe in the recording; leave out = no ephys
+    # Optional, decided while aligning: per shank, the depth (µm above the tip) above which the
+    # recording has no neural signal. Channels above it are marked signal_ok = False and hatched.
+    no_signal_above_um: [3250, 3700, 3800, 3950]
+    # Optional: the channel configuration (probeinterface json) used for the experiment recordings.
+    # Its chosen electrodes get in_recording = True in the channel table and a magenta outline in the figures.
+    recording_config: /path/to/raw_ephys/SESSION/M00_ProbeB_4Shanks.json
+
+  flex_left:                                    # a probe without ephys: a flexible electrode (one shank, shank 0)
+    tracks: [flex_left]
+    # Optional, for the section figure of a one-track probe:
+    single_track_plane: coronal                 # coronal (default) or sagittal
+    # coronal_slice: 143                        # cut a true coronal section at this atlas slice instead
+
+# Optional: areas drawn layer by layer on the probe figures (all other areas are drawn as one block).
+layered_areas: [MOs, PL]

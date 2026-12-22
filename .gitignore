@@ -1,0 +1,15 @@
+# Not published: your own mouse configs (they hold the paths of your data), results, and personal files.
+configs/*
+!configs/example.yaml
+outputs/
+local/
+local_*
+# python / jupyter / macOS
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+._*
+.claude/
+.venv/
