@@ -41,7 +41,9 @@ def backup_tracks(tracks_dir):
         if len(same) == len(files) and sorted(f.name for f in last.glob("[!.]*")) == files:
             return None
     dest = root / time.strftime("%Y-%m-%d_%H%M%S")
-    shutil.copytree(tracks_dir, dest, ignore=shutil.ignore_patterns("._*", ".DS_Store"))
+    part = root / f".copying_{dest.name}"           # hidden until complete, so a stopped copy never looks like a backup
+    shutil.copytree(tracks_dir, part, ignore=shutil.ignore_patterns("._*", ".DS_Store"))
+    part.rename(dest)
     return dest
 
 
@@ -66,6 +68,9 @@ def run(cfg):
     if copy:
         print(f"  copied the saved tracks to {copy}")
 
+    mb = sum(f.stat().st_size for f in d.glob("downsampled_standard*.tiff")) / 1e6
+    print(f"loading {mb:.0f} MB of images from {d}\n  (minutes on a slow network drive; the napari window opens when done)",
+          flush=True)
     viewer = napari.Viewer(title=f"{cfg.mouse}: trace the tracks")
     widget = SegmentationWidget(viewer)
     viewer.window.add_dock_widget(widget, name="Region/track segmentation")

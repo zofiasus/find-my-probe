@@ -652,6 +652,8 @@ def test_tracks_are_backed_up_once(tmp_path):
     import time; time.sleep(1.1)
     second = tracing.backup_tracks(d)
     assert second != first and (second / "P.points").read_bytes() == b"b"
+    (second.parent / ".copying_x").mkdir()                                   # a copy that was stopped part-way
+    assert tracing.backup_tracks(d) is None                                  # is not taken for the last backup
 
 
 def test_one_shank_probe_uses_the_gui_file_names(tmp_path):
